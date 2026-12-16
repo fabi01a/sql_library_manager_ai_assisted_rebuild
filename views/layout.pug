@@ -1,7 +1,16 @@
 doctype html
 html
   head
-    title= title
+    title= title || 'Library Manager'
     link(rel='stylesheet', href='/stylesheets/style.css')
   body
+    unless err
+      nav
+        ul
+          li
+            a(href='/') Home
+          li
+            a(href='/books') Books
+          li
+            a(href='/patrons') Patrons
     block content
