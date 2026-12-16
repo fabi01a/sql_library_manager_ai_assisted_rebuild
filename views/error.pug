@@ -1,6 +1,11 @@
 extends layout
 
 block content
-  h1= message
-  h2= error.status
-  pre #{error.stack}
+  h1 Uh Oh! Status: #{err.status}
+  if err.status === 404
+    p= err.message
+  else
+    p An unexpected error occurred. Please try again later.
+  br
+  p
+    a.button(href='/') Home
