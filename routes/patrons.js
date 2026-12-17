@@ -4,6 +4,19 @@ const express = require('express');
 const { Patron, Sequelize, sequelize } = require('../models');
 
 const router = express.Router();
+const PAGE_LIMIT = 10;
+
+function parsePageNumber(value) {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return 1;
+
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
+
+function buildPageUrl(searchTerm, page) {
+  const params = new URLSearchParams({ searchTerm, page: String(page) });
+  return `?${params.toString()}`;
+}
 
 function isValidPatronId(id) {
   return /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
@@ -17,11 +30,66 @@ function createPatronNotFoundError() {
 
 router.get('/', async function(req, res, next) {
   try {
-    const patrons = await Patron.findAll({
+    const searchTerm = typeof req.query.searchTerm === 'string'
+      ? req.query.searchTerm.trim()
+      : '';
+    const requestedPage = parsePageNumber(req.query.page);
+    const searchPattern = `%${searchTerm}%`;
+    const where = searchTerm
+      ? {
+          [Sequelize.Op.or]: [
+            { first_name: { [Sequelize.Op.like]: searchPattern } },
+            { last_name: { [Sequelize.Op.like]: searchPattern } },
+            { address: { [Sequelize.Op.like]: searchPattern } },
+            { email: { [Sequelize.Op.like]: searchPattern } },
+            Sequelize.where(
+              Sequelize.cast(Sequelize.col('library_id'), 'TEXT'),
+              { [Sequelize.Op.like]: searchPattern }
+            ),
+            Sequelize.where(
+              Sequelize.cast(Sequelize.col('zip_code'), 'TEXT'),
+              { [Sequelize.Op.like]: searchPattern }
+            )
+          ]
+        }
+      : undefined;
+    const queryOptions = {
       attributes: ['id', 'first_name', 'last_name', 'address', 'email', 'library_id', 'zip_code'],
-      raw: true
+      raw: true,
+      where,
+      limit: PAGE_LIMIT,
+      offset: Math.min((requestedPage - 1) * PAGE_LIMIT, Number.MAX_SAFE_INTEGER),
+      order: [['id', 'ASC']]
+    };
+
+    let result = await Patron.findAndCountAll(queryOptions);
+    const totalPages = Math.ceil(result.count / PAGE_LIMIT);
+    const currentPage = totalPages > 0 ? Math.min(requestedPage, totalPages) : 1;
+
+    if (totalPages > 0 && currentPage !== requestedPage) {
+      result = await Patron.findAndCountAll({
+        ...queryOptions,
+        offset: (currentPage - 1) * PAGE_LIMIT
+      });
+    }
+
+    const paginationPages = Array.from({ length: totalPages }, (_, index) => {
+      const page = index + 1;
+      return {
+        page,
+        href: buildPageUrl(searchTerm, page),
+        active: page === currentPage
+      };
     });
-    res.render('patrons/all_patrons', { title: 'Patrons', patrons });
+
+    res.render('patrons/all_patrons', {
+      title: 'Patrons',
+      patrons: result.rows,
+      searchTerm,
+      paginationPages,
+      previousPageUrl: currentPage > 1 ? buildPageUrl(searchTerm, currentPage - 1) : null,
+      nextPageUrl: currentPage < totalPages ? buildPageUrl(searchTerm, currentPage + 1) : null
+    });
   } catch (err) {
     next(err);
   }

@@ -4,8 +4,8 @@ block content
   h1 Patrons
   .create-search-container
     a.button(href='/patrons/new') Create New Patron
-    form(method='get')
-      input#search(type='search', name='search', placeholder='Search...')
+    form(action='/patrons', method='get')
+      input#search(type='search', name='searchTerm', placeholder='Search...', value=searchTerm)
       button.search-btn(type='submit') Search
   table
     thead
@@ -16,23 +16,27 @@ block content
         th Library ID
         th Zip
     tbody
-      each patron in patrons
+      if patrons.length
+        each patron in patrons
+          tr
+            td
+              a(href='/patrons/' + patron.id)= patron.first_name + ' ' + patron.last_name
+            td= patron.address
+            td= patron.email
+            td= patron.library_id
+            td= patron.zip_code
+      else
         tr
-          td
-            a(href='/patrons/' + patron.id)= patron.first_name + ' ' + patron.last_name
-          td= patron.address
-          td= patron.email
-          td= patron.library_id
-          td= patron.zip_code
-  nav.pagination
-    ul
-      li
-        a(href='?page=1&searchTerm=example') Previous
-      li.active
-        a(href='?page=1&searchTerm=example') 1
-      li
-        a(href='?page=2&searchTerm=example') 2
-      li
-        a(href='?page=3&searchTerm=example') 3
-      li
-        a(href='?page=2&searchTerm=example') Next
+          td(colspan='5') No results found
+  if paginationPages.length
+    nav.pagination
+      ul
+        if previousPageUrl
+          li
+            a(href=previousPageUrl) Previous
+        each paginationPage in paginationPages
+          li(class=paginationPage.active ? 'active' : null)
+            a(href=paginationPage.href)= paginationPage.page
+        if nextPageUrl
+          li
+            a(href=nextPageUrl) Next

@@ -4,8 +4,8 @@ block content
   h1 Books
   .create-search-container
     a.button(href='/books/new') Create New Book
-    form(method='get')
-      input#search(type='search', name='search', placeholder='Search...')
+    form(action='/books', method='get')
+      input#search(type='search', name='searchTerm', placeholder='Search...', value=searchTerm)
       button.search-btn(type='submit') Search
   table
     thead
@@ -15,22 +15,26 @@ block content
         th Genre
         th Year Released
     tbody
-      each book in books
+      if books.length
+        each book in books
+          tr
+            td
+              a(href='/books/' + book.id)= book.title
+            td= book.author
+            td= book.genre
+            td= book.first_published
+      else
         tr
-          td
-            a(href='/books/' + book.id)= book.title
-          td= book.author
-          td= book.genre
-          td= book.first_published
-  nav.pagination
-    ul
-      li
-        a(href='?page=1&searchTerm=example') Previous
-      li.active
-        a(href='?page=1&searchTerm=example') 1
-      li
-        a(href='?page=2&searchTerm=example') 2
-      li
-        a(href='?page=3&searchTerm=example') 3
-      li
-        a(href='?page=2&searchTerm=example') Next
+          td(colspan='4') No results found
+  if paginationPages.length
+    nav.pagination
+      ul
+        if previousPageUrl
+          li
+            a(href=previousPageUrl) Previous
+        each paginationPage in paginationPages
+          li(class=paginationPage.active ? 'active' : null)
+            a(href=paginationPage.href)= paginationPage.page
+        if nextPageUrl
+          li
+            a(href=nextPageUrl) Next
