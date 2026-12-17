@@ -1,0 +1,32 @@
+extends ../layout
+
+block content
+  h1= 'Patron: ' + patron.first_name + ' ' + patron.last_name
+  if errors && errors.length
+    h2.error Oooops!
+    ul.error
+      each error in errors
+        li= error
+  p
+    label(for='library_id') Library ID
+    output#library_id= patron.library_id
+  form(action='/patrons/' + patron.id + '?_method=PUT', method='post')
+    p
+      label(for='first_name') First Name
+      input#first_name(type='text', name='first_name', value=values.first_name)
+    p
+      label(for='last_name') Last Name
+      input#last_name(type='text', name='last_name', value=values.last_name)
+    p
+      label(for='address') Address
+      input#address(type='text', name='address', value=values.address)
+    p
+      label(for='email') Email
+      input#email(type='email', name='email', value=values.email)
+    p
+      label(for='zip_code') Zip Code
+      input#zip_code(type='text', name='zip_code', value=values.zip_code)
+    p
+      input(type='submit', value='Update Patron')
+  p
+    a.button(href='/patrons') Cancel
