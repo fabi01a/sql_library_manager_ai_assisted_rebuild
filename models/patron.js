@@ -55,6 +55,10 @@ module.exports = (sequelize, DataTypes) => {
         }
       }
     },
+    zip_code: DataTypes.INTEGER
+  }, {
+    tableName: 'patrons',
+    timestamps: false
   });
 
   return Patron;
