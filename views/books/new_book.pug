@@ -7,7 +7,7 @@ block content
     ul.error
       each error in errors
         li= error
-  form(action='/books/new', method='post')
+  form(action='/books/new', method='post', novalidate)
     p
       label(for='title') Title
       input#title(type='text', name='title', value=values.title)
@@ -19,7 +19,7 @@ block content
       input#genre(type='text', name='genre', value=values.genre)
     p
       label(for='first_published') First Published
-      input#first_published(type='number', name='first_published', step='1', value=values.first_published)
+      input#first_published(type='text', name='first_published', inputmode='numeric', value=values.first_published)
     p
       input(type='submit', value='Create New Book')
   p

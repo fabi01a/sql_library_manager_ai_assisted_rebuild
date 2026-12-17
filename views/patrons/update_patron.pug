@@ -10,7 +10,7 @@ block content
   p
     label(for='library_id') Library ID
     output#library_id= patron.library_id
-  form(action='/patrons/' + patron.id + '?_method=PUT', method='post')
+  form(action='/patrons/' + patron.id + '?_method=PUT', method='post', novalidate)
     p
       label(for='first_name') First Name
       input#first_name(type='text', name='first_name', value=values.first_name)

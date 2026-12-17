@@ -7,7 +7,7 @@ block content
     ul.error
       each error in errors
         li= error
-  form(action='/patrons/new', method='post')
+  form(action='/patrons/new', method='post', novalidate)
     p
       label(for='first_name') First Name
       input#first_name(type='text', name='first_name', value=values.first_name)

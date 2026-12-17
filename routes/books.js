@@ -15,6 +15,13 @@ function createBookNotFoundError() {
   return err;
 }
 
+function normalizeOptionalInteger(value) {
+  if (typeof value !== 'string') return value;
+
+  const trimmedValue = value.trim();
+  return trimmedValue === '' ? null : trimmedValue;
+}
+
 router.get('/', async function(req, res, next) {
   try {
     const books = await Book.findAll();
@@ -55,13 +62,14 @@ router.put('/:id', async function(req, res, next) {
 
   const { title, author, genre, first_published } = req.body || {};
   const values = { title, author, genre, first_published };
+  const normalizedFirstPublished = normalizeOptionalInteger(first_published);
   let book;
 
   try {
     book = await Book.findByPk(id);
     if (!book) return next(createBookNotFoundError());
 
-    await book.update({ title, author, genre, first_published });
+    await book.update({ title, author, genre, first_published: normalizedFirstPublished });
     res.redirect('/books');
   } catch (err) {
     if (err instanceof Sequelize.ValidationError && book) {
@@ -80,9 +88,10 @@ router.put('/:id', async function(req, res, next) {
 router.post('/new', async function(req, res, next) {
   const { title, author, genre, first_published } = req.body || {};
   const values = { title, author, genre, first_published };
+  const normalizedFirstPublished = normalizeOptionalInteger(first_published);
 
   try {
-    await Book.create({ title, author, genre, first_published });
+    await Book.create({ title, author, genre, first_published: normalizedFirstPublished });
     res.redirect('/books');
   } catch (err) {
     if (err instanceof Sequelize.ValidationError) {

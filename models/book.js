@@ -26,7 +26,15 @@ module.exports = (sequelize, DataTypes) => {
       }
     },
     genre: DataTypes.STRING,
-    first_published: DataTypes.INTEGER
+    first_published: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      validate: {
+        isInt: {
+          msg: 'First published must be a whole number.'
+        }
+      }
+    }
   }, {
     tableName: 'books',
     timestamps: false
